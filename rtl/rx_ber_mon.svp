@@ -1,0 +1,64 @@
+module rx_ber_mon #(
+  parameter SH_W    = 2 ,
+  parameter INV_CNT = 16
+) (
+  input             clk_i          ,
+  input             rstn_i         ,
+  input             swrst_i        ,
+  input             valid_i        ,
+  input             rx_block_lock_i,
+  input             r_test_mode_i  ,
+  input             rx_lpi_active_i,
+  input  [SH_W-1:0] data_i         ,
+  input  [    15:0] window_cnt     ,
+  output            hi_ber_o      ,
+  output logic invalid_sh_o
+);
+
+`pragma protect begin_protected
+`pragma protect version = 1
+`pragma protect encrypt_agent = "ModelSim" , encrypt_agent_info = "2020.1"
+`pragma protect key_keyowner = "Mentor Graphics Corporation" , key_keyname = "MGC-VERIF-SIM-RSA-2"
+`pragma protect key_method = "rsa"
+`pragma protect encoding = ( enctype = "base64" , line_length = 64 , bytes = 256 )
+`pragma protect key_block
+S5KflZsKRdsjGOV000Tm/Ubwa+aQ2+s7smW83jWWqJvV2HyenEkr3DWeahhWSQWW
+0vzAB4Z1gqkv/SVtEyqdf6Dd4yIOgoWyTnazjPGwyUTn+6ZVIrabMhT9tBjykEMr
+wDmrKe+fWBke+GQJhtc2hqyZ6YtSOvysKrC8nLsHGoZB3xAePTKOEByahT+ww835
+uRx8XMRBMuw0jnL2jjeLJm+clzElZ2+5x73vBR1pFt04c+3DqZrDHXnOwmbi3Hwx
+nIcL6EKn1Wwx/okvcfOmBLs52nrwfFVO3V93n3LoRMoZYbA4kiAywnJtZhXTMYUR
+wNFph1kg5Ox9Hs8YDAGGSA==
+`pragma protect data_method = "aes128-cbc"
+`pragma protect encoding = ( enctype = "base64" , line_length = 64 , bytes = 1312 )
+`pragma protect data_block
+Fhfy1j5Huu+7BO+0qlfXyUk5+UrDsp/9guyklEroRRuw2n0X+cS0UvH0A+8QlSXv
+rU7ztpwr3paVuQUlfeNUmNnoleaeIzBIp62QyPnqh4ruwDkET8Tnx5vksPkNPYQk
+Nhotbhbzm3zFd7LPk+VxLaVdZJdKd2JnlX5043b+K3WnF3C2TlL+QfFeZFjcHGZ9
+Ip0pJ5LmpcXRC+g664OKBSS2bIvb4ZEJHuOJT6jQ14C+LyFHGaAiRH1FgNm2bugc
+yN7B6MECu0IS3G5gP+j8I6QjhNP6t2WhO/n7qZWA6s8ytE8+7x+vD7dKoxscUHmv
+lRsHuQY41g+2n+GdQfjhziZD+T/ySzTDYUb7zV752ZDX1uOnOpJ0b05LVY/9Yp69
+yMLhm9fbC4QpryB6U9HNBx+er9zUJVcwB8JBwCe1JDPTY4uUAyOVcnAxdrHngEU/
+EFlYkN6vSFfYfj7Vw16xiabR6nhawhvXrOfTHCG1N90uJO6t3f0X3t0ApWRPPpUx
+LlUA+y62eHeKEN/MNQAqmZ3mMLw6r16IH069gOTofzj73ATJhiqQsWnJPNIIaLJt
+2OLzvyJTdJeIz55KE2oYn2LFEYHuLzvLzuNY+d5CyQfdoxQeGbwrg79nv7geyTZ4
+BNKwC9vj2x14lKxdeZXVj8KTP3uZn5J2heW/dENd8lNMsFNPWLRMhuWm/FsgFeBQ
+CcTxf13AGAI3FmoA6XMaSmVn5JBxtz3Lse5pFFWkoafwj51czah4SSXdlXRidlHl
+eVd8Q/F7kQoz1CCmLso3nwXHwqGzaa3uXc5B10CpbwmV7aaBXz2mbxKsDNh4PG3G
+KWRvwupJh+TpBEwW6ElVMPNSguFnsZT+M6zVmCtv7KrtRasGV1ttdGuccQhShMC8
+KUEwu+tqVd7MsfwFevjWah8s/L5plSZj5uC4oQpSWHU1AUr25sNOWi5994Heo7ur
+VM93C/CbcOvRahvGFIdMAwe+7NeMi4wj4kgSOx4fm5tE905KgTlgCd7fNh2Rd345
+IYgmcj7darQoWIPOroaF6scKlFVFtSYL8ElsK4uZu2bHxXND3YC0hF+ADe7q8YiV
+ISG39cWHSP2Z4+heTpAkAyAao4ZVZmy4Ij5ozQOgDtHPDkDY2CqZj3Z1mMwKhmN1
+YGAhdQzIaa9FlodyfqBRvSEePLDs793fFGqddhrt6fg8tL48MrZdQ4y2WJJdjUWI
++OaIfhucNI+QgCzOqfFDZQWC8sKtPZNV0q4+ITvb8BjJomq69v+crlz/TwS2Y5n1
+c+uHxVKhf8yD59v5bakuTqJHS1nVl5YkW+7rOTnKnLNLqhsjIfnendfzPVvVHud+
+aTHROnXMZePLcp6fzL7i0vHkPG0tRqGOgjE9SVN3ab0RzqjS2O7K3biO92L1h5eL
+WrZRHSr7zBR673HASFDwH6SOS0a0m/S642cphQvZeK1Seb1IRuCnJZHemilJBCgk
+kH1xchtSuCwmXw220st5C0ojAqkq9R8RsZ32OvdEqNw7RUcUu1qdten5zGxG0az4
+y4zZ8zywqCHB+/ZG9wuJ09d1gh/+SZKVfuSdt9+cVtWEZDkL69+nxW0KmwhOKt+v
+Jngf5sV+DC8O75cNQXa4NSP5ttI5CIJmQPaHyEDSkucWDKG9alpmHTGTc4wsx0kK
+LKsQGPnDgMDMX8KX6yQ27y56GoEiRe8e74kp+BGsxoFX8VftFicVo72ep+yI5AWz
+NS+tq7zcNnbLmzv6rAYMyA==
+`pragma protect end_protected
+
+endmodule

@@ -1,0 +1,55 @@
+module tx_gearbox #(parameter OUT_WIDTH = 64) (
+	input  logic                 clk         ,
+  input  logic                 swrst       ,
+  input  logic                 vld_in      ,
+  input  logic                 fifo_aempty ,
+  input  logic [         65:0] data_in     ,
+  output logic                 rdy_o       ,
+  output logic [OUT_WIDTH-1:0] data_out    ,
+  output logic                 vld_out     ,
+  output logic                 start_read_o
+);
+
+`pragma protect begin_protected
+`pragma protect version = 1
+`pragma protect encrypt_agent = "ModelSim" , encrypt_agent_info = "2020.1"
+`pragma protect key_keyowner = "Mentor Graphics Corporation" , key_keyname = "MGC-VERIF-SIM-RSA-2"
+`pragma protect key_method = "rsa"
+`pragma protect encoding = ( enctype = "base64" , line_length = 64 , bytes = 256 )
+`pragma protect key_block
+C/mnFlbMISlQU0y0UR+UMhgqq0vDFrekFQXmatMn2q3R5NMO94ljN+diRY1nkTBw
+J3slSLfjZhyQDEIsI5oOndhl65ddD46h1Ip2AJZil6Tn+jnfQYC/syyjWAbrl54x
+oE2pN0VyaT5sm7EUaQE48/nF6iro+aTHQx9SXdhoiLoy5Jb2AS47/tWLWvd0misG
+nMBcH+x5jXWH5a6xPxQNdeJsMwre4goeC64oNR0knE0Q0DwGNH34NBEjkA8Two7q
+oZNBsVN/eMrpnvWoFNNaipU32ljCrnnaLUvUcevKTHsEW2Mo9yCFOAVhYJkJ5ZIX
+U1E5//QmAYKYaqOEdhnubg==
+`pragma protect data_method = "aes128-cbc"
+`pragma protect encoding = ( enctype = "base64" , line_length = 64 , bytes = 1120 )
+`pragma protect data_block
+/DchUnDmOQDPUL4Om2IY5RY3gk3TW3X/9l6MPetidQZya862TNC/kg3uOx53fFEK
+GOIVzZ/W2+TewMcoV5tWoNaKjhAeDsELUqJtb7Zh+pB6rqO7sHs1gOc2so9nB7Rh
+F+63qT1ldIslYs5xopuxCTIHz3kFIlWblsSQy9xHmmplHbBQA40JovFT7IsoTinf
+hjRykUBu0G1dJR9ef10E42zcb/6uL6drUyIR+iQR28PGgnJIS/UUjStQzIHSW9Yq
+CQ7rx0F5/xpk1ILgQ58iKhVejbrtvQ5mIIMiYCMZKX+RvVDiEK6gcC4lWk6ozRXy
+FnS00curndzHm0jiBOtL/KxyRP7IzG6atEZ1VYIv2HcQG5S34xSGtqf8IXJ0fWkp
+BEXxRZ4g5NGs+HTvPrdkHZ/C8cuqIY4LLzMZGy2NJY4cG7H7sWD3EbOKbD2I0t35
+UZv8iHsJiKJbfuYD9jyWJJFcEX4XVbHRKGweGxSqRSJ3TUrkrPxNfFUC9XoYCRfR
+Pz6Fem69vNMSXnvQEPGRWnVcZnscW2TabKYGVf52Ma3NsC4OqAx0GPJihagBAUXO
+RaLAQKDA8QWUmC7c+dH0HTLznNA3DjtydX2Thmlr/7HPkJVAl9D7jUD6zhPX1Er8
+1TOAohgiN4BgyYXHi84kA9fuBE0tMbXQ87siOw40h7g4CwNn2EQRjhyK9sxdO6fJ
+Qt0Gm8B9EGtQ6gUKhIo1ao2B7ujBe2BcsYI4cXi29oB71lG83OMKrvj1MyQAiWIQ
+lSjDs9uV6dHFrOoS3z6ePda++Cd5dLutRi+ypU92aXkiPI5Ht7mIWVdLv4+qLuNt
+irxkORxyoW5qN8jmohtwHCvk0GUIytBVjODdTR2CmJCLT7PgY22F4RCFZBwVjb5Q
+gb3Bn8gXDvSPbX7s+8ckMWA9d9OQMifC0bo6t40UCL33aCTHJKjtR/08ApU/0K/4
+3gvwssMZQPh9Lyz4Py0tdJwr6C3IJ6ElS3Qkjf82VlahGV2IMomxIR9JZzZ0QmN3
+OY+J9EZNy5TFNtkXDq96p9exl0nhNyRY5MRI95FY0uWcJwnE6v1fK04Qork2I+Wi
+BdA18S4p6YnNTYLcPpB46PBiX8GzSKCJqTDGLLFXEtafIBmuXN9LhY2z3gpxnk5H
+8H5Z2xLgPy7epC4/Sv6yg+6zwpc89Gu2jbce+tAJxzyLKx6P0KtCzTTgn5uPbGIK
+jVKMydV17XLQkN4rQ5cH0pbb0EPaZDdkiUNKZHHXYtYfuoiRJIF6DahnOTI70b8B
+yrn9NUS0+m/FO5AVi8vSA5LL6sHmhVwlrsselAKbNLXdh3LXNyKt6ySkpZDLz5+1
+BmdARGpgMUAWXxqpXFo3yCeujI3ddLtOQkCKwpm3a0CRvszSS2H8KRQlUEFg0CqB
+xQRBWUAPqmZG1yua1O1Op9xOlFETd48uEWPTmp0meudRM6fkxzeRUbqwLeKa/jQ+
+JEXQ+AmzIL+omwl4+HaXnw==
+`pragma protect end_protected
+
+endmodule : tx_gearbox

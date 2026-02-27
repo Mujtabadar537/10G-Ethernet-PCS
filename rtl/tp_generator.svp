@@ -1,0 +1,194 @@
+////////////////////////////////////////////////////////////////////////////////
+//
+// Description
+// ===========
+// It is RTL of test pattern generator. It takes 2x 58-bit inputs as seed_A and
+// seed_B, a 66-bit input data, 1x valid_in signal data_valid_i and 6x enable
+// signals wave_en_i, scram_en_i, pat_zero_en_i, pat_fault_en_i, prbs9_en_i
+// prbs31_en_i. Each signal triggers a different module/functtionality. Setting
+// more than one signal HIGH may give un-expected results
+// - Setting wave_en_i will generate square wave.
+// - Setting scram_en_i will enable normal scrambler.
+// - Setting pat_zero_en_i will enable test-pattern scrambler with 64 0's data
+//   pattern.
+// - Setting pat_fault_en_i will enable test-pattern scrambler with encoding for
+//   2 Local Faults data-pattern
+// - Setting prbs9_en_i will enable PRBS9 Generator.
+// - Setting prbs31_en_i will enable PRBS31 Generator.
+// - data_valid_i signal only works only in normal scrambler mode
+// - In pseudo-random test mode, after every 128 cycle seed will be changed as:
+//   *  seed_a ---> seed_a_inv ---> seed_b ---> seed_b_inv ---> seed_a ....
+// - Whenever inverted seed fed to scrambler the data pattern also gets inverted
+// 
+// ///////////////////////////////////////////////////////////////////////////////
+
+module tp_generator (
+  input  logic        clk_i         , // Clock
+  input  logic        rst_p_i       , // Synchronous reset active high
+  input  logic        data_valid_i  , // data input valid signal
+  input  logic        fifo_nfull_i  , //scfifo almost full
+  input  logic        wave_en_i     , // enables wave pattern
+  input  logic        scram_en_i    , // enables only scrambler
+  input  logic        pat_zero_en_i , // enables psuedo-random data-0 test pattern
+  input  logic        pat_fault_en_i, // enables psuedo-random local faualt test pattern
+  input  logic [65:0] data_i        , // input data; only valid for scrambler operation
+  input  logic [57:0] seed_a_i      , // 58-bit input for Seed A of 58-bit LFSR for pseudo-random test pattern
+  input  logic [57:0] seed_b_i      , // 58-bit input for Seed B of 58-bit LFSR for pseudo-random test pattern
+  output logic        tpg_valid_o   , // out_valid signal of tpg
+  output logic [65:0] tp_data_o       // 66-bit output of tp
+);
+
+`pragma protect begin_protected
+`pragma protect version = 1
+`pragma protect encrypt_agent = "ModelSim" , encrypt_agent_info = "2020.1"
+`pragma protect key_keyowner = "Mentor Graphics Corporation" , key_keyname = "MGC-VERIF-SIM-RSA-2"
+`pragma protect key_method = "rsa"
+`pragma protect encoding = ( enctype = "base64" , line_length = 64 , bytes = 256 )
+`pragma protect key_block
+A8NNh/mav2Ggcy7zbXkcgzxnol9r1D3tbr44ahaPtbLr2UtatWLGOBcUoK3FJc5N
+ahxFuZyOy17+qGhYCtzeZvhOFCq5bu3AW8w5uA2w86G3V+IKWm+FEgMtlZemZAg2
+EssHWiWRKRULT85HRHozWifls/mY2JlM0tmCd/UwdawGLrcUxAfnswOhaLNAANPS
+uBvYrqCsSm6lLyASOGWnovgy1v92wS3AhMSujUYQqwNjEHX9Wezd6nFvbkHFc+Ef
++3BCyJbQ6Yd8jKWdH8NDT+eRQIWWPxOhbJp9MiXZVO+X/AcigdwpnfKgsUYaRT/C
+qyfMwmeqByT699MFxYYb/Q==
+`pragma protect data_method = "aes128-cbc"
+`pragma protect encoding = ( enctype = "base64" , line_length = 64 , bytes = 6480 )
+`pragma protect data_block
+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
+`pragma protect end_protected
+
+endmodule : tp_generator

@@ -1,0 +1,106 @@
+//////////////////////////////////////////////////////////////////////////////////
+//
+// Description
+// ===========
+// rx gearbox 16-66b
+// - Collects 4 × 16-bit input blocks (64 bits) and outputs 66-bit data on the 5th cycle.
+// - `init_counter` manages the collection phase; `bit_counter` tracks output alignment.
+// Slip Handling:
+// =============
+// - For EVEN slips: outputs on every 4th cycles until bit_counter reaches 16,
+//   then re-collect for 4 cycles and output on the 5th.
+// - For ODD slips: special case when bit_counter == 15.
+//   After shifting 80 bits by 15, 65 bits remain — just enough for one output.
+//   A re-collection is then needed to resume alignment.
+////////////////////////////////////////////////////////////////////////////////
+module rx_gearbox16(
+  input               clk_i  , // Clock
+  input               swrst_i, // Synchronous reset active high
+  input               valid_i,
+  input               slip_i ,
+  input        [16-1:0] data_i ,
+  output logic        valid_o,
+  output logic [66-1:0] data_o
+);
+`pragma protect begin_protected
+`pragma protect version = 1
+`pragma protect encrypt_agent = "ModelSim" , encrypt_agent_info = "2020.1"
+`pragma protect key_keyowner = "Mentor Graphics Corporation" , key_keyname = "MGC-VERIF-SIM-RSA-2"
+`pragma protect key_method = "rsa"
+`pragma protect encoding = ( enctype = "base64" , line_length = 64 , bytes = 256 )
+`pragma protect key_block
+iUsoBLoFL+HiZ3DAecFRlK2BXON4sWzRRFSLksCVdzWzhSrewtlSCjwqH0H2nVYP
+kPgv8Xg6SnJEz99JPEgD5bSobRKFqLFN/9sKyG1cFGKM/YSksozgyT5kDB1BpFv1
+Z01QGKBOFLNFuAUYkTwD+Bs9k9xxYm7AKEyM4Pxu/wzmAosO8OxfO7wk/dvyl5tI
+WikvO/vuNdGHqNEUQb7gGXmzEdTgajaZj+uMuEa00IBsNwiAG1x2+2YUGLa3AwgD
+9vQYpn8N7tbJTBjZfwsEmIdKVm6BRSdKGAQE52hU/cX7dl6gA1HS3s6T+3ri36je
+EPnXXHVKmF9aYDPah2V8RQ==
+`pragma protect data_method = "aes128-cbc"
+`pragma protect encoding = ( enctype = "base64" , line_length = 64 , bytes = 3024 )
+`pragma protect data_block
+9y1V/yr9fvg1ua0B0zbLAbFNLIP5Mf4+wS+/Z/BWiSFNxcTl67Hc11GppHsd4xU8
+BqDbFRMboAg6g03otz8nlwwtHTR+u+Or2pTrFOZZT25onydGCy8JcbojZqAkTW8K
+r1c78yplPLLmYaRrNm1QP6SkGgtAfGWM9WYIavcbf6AX1R5UPVz6vSZOR2E7SPdL
+vKtASSaP+XtHSiumVArqGsAlij33m5CDB1jiz9AMEHj+Ww1EByoI2lJoF2ahP9wR
+lK21bl1rqQHr0TyWJsfYpfrkOuaRwMMOl8z6MJP0+sLWHSK1urhnpb/gjH14OHJ2
+nusXZDWr6chGKI2WENn4v390eZnvdzGF/rG1kGKn70b5zycLNZu+huVqNgfLWnmP
+Kc4QmPBVq6+HYRE28ohk4Y+re03Ovgq8kIL3hLBzgw4NXxq9jNqQ3dICBpgMMZjD
+DMjcEskBZCgZ0dIpuY8kTt9BxpRUEMSH9wLxcPY4C/TsnW0Mwfyrn7cSGAt9W5EC
+Vvv+IwTxJanZsT5G2XFR7jkRX8fRlmex8ThlDv2zr003vdIrwz+2wqAyiiQsmnRK
+ez2xyngTPYoINUq+p5ZLUaDdronAbCGwfWOLVp9UeFWPf48CdTMrAICLcb70dQIW
+3htdH205TyoVC+F/yrDiR6yzemp+leNU8KMTideNSdYEhi+o8eOsjTLcDJePcImS
+hTAau8JWl/pwBRlJwX6o4paQ1U80fnKzaAZZcK3PKnXShWH+3I20Ra/wGLNiTOTP
+mtCkRCFa6U8IknuTkdvE7SDZzoEpT7W4pKK0/Kqf14juqbeYj3lf2PiGD0FP9/u+
+ox2XByG1dy3taaFAinN+rEtIGJFkyldc4GlFZfcPAdvTVJRQaxZsicvsy/MYbq0k
+T4ifSX03JjqTM0E958ud0UZhNskcqt6EPTO0am8SZ4KQCENUhaMT2CWvb7k7L88O
+9oa6jzDVB+cuyMeIGtc0ukOe2rZbimKqWtIKSaNnQ+z6gSB/37N9OCIQrafjwZhL
++GJ+jFfbXeA0Kfb/dc676Y2/ohMOuOTcq+P4XpW9GmKRZCU3je38oImXyX218eju
+tGflscZDQkGOvZQgyU9jrW6KWbBBYiOo8x2Z8jQTgFaTxMvKiwryoSahbA0zNXWs
+0o4kdH+At8YEkUMSfVkPfpCwLtNd1PLfzbdTUkQiPPbSq4qmdKs5W78ecKN1hyUf
+XQV4RhUU7dqCOZB5at1gehE+5VsjH82T9/HEe36ovT0oexJRq+dXAcaLNqcHO5oc
+NTWCJeXRn90qX3eEgOY+m/meU38lPD9rTJ75veNLZgroFH19hgnrRbRrKgmJPbSi
+XhCp8wiGzMwSbp7CWXhuIML5Y/xaCU+VLJlTEPDdkJbWXsSZWQmVffzMUcUrUBVt
+gzSHAXp2nmrVB2uslqNNc4dxaeh4OBzQtnB3J1mwTlR6cmeKWOqq+1bySJlNja+D
+hFNBKsVz0qpS8UHrI/GyOhuTHg5Ow5VHwhF02ThyrdIhzC/S/Gkoi8PmSWSc/pxS
+ZzgWAcJ+LsFHe6vijpIacctYWtYDDkV3sKxv84B0SOlsUYaqufsBpSZG9JIc8RFu
+Ehw+UFc6VvXGmwxe0H3XMAYqVGugn7eHV2/BSp7G2Z/UPddEh8TqNMSOqDLc1kbC
+VD7b19md7Mx3l+ExDukzeoNydvy2ft1CIAijuZEgf3O0nA/iv+QdIeOrHV5uz8Xt
+Oy69fNTEg1X3Ax37Jf93Bu4nlouu0/yHhZvJ95GqF8hzog/uJjLekadkQrWBzHVf
+9SuMtrDuNUXB92TN+MP8HBZGfw4kl/8ezTbgDXulRgZkMfvNnasuzrypG0OF6XSc
+hgmgJb8/asJCMg2zf203giSWqMf8KRV/gVOI18HNsfJg/mKz6HGipl/u/LEShW5D
+2QE2ig4EoCSsAYZxedTtQn/hpydI0uQyjnRx7OMlNIg5HPseeTYnVoucwAEQjQfx
+bV6dD8tN6lzZLzGYSehJsGx4eHjIuavgFInHH6GSZ/iThvFsNb9s1VULSVIrZO+W
+HJygBwVDb6E53dwLGgqA+xeY3vbGS4k+Mw1B1P5Yz20alYYktiVP7BVaKzZT4k/A
+tierVLV1o/OgDm9I9wgh1lETPcSV8ijSG/QbeVzoVVQYLPX7bQ81nrDEFKGBuLB+
+5yghqPpE84D1hZrMd/xlqV6f8zwzt+be5llyeV7M54c5NyxuZMMvpu8Cza4ElCX7
+f0cpziFxC36F854ourBp1jwEy1am5WSV45szFKdwIyojWHiuJfsNTwQObDc1E0/4
+y3xGoUnNuXQmWGxyxaF6swhxPgB6BnoZ3MmjLbgoAWIfMXhF/0JMvUTu1z1+bluP
+bfYdlc9gk+/tI1Bf4qKxk8pjBDPTKvh2ys5S9MSE4123okj7WTMT1PF+k8ud4Ijd
+lYbt/HMIAadGjwrS1NFTVt/ZzJ5bME2AJDpHSu8FDu1yOa8S673JRgIhfbaWihhO
+IKMcJ88S8YdobwtUy+GofHJLKcQrkfBsUWzcpJiBmbfcHa1+n55lnEbu+7kQAVSJ
+Ttuj/kZ5szOyf7TmglMfQIChlyetNC3PqzsyOc6nNHabg6AgpS3K1uLqRGKDtl0w
+Pkoa0jI40auuz6iyoxOjPkRgzoK7D9uiQjRiMYNVbrZjs5ajJLoefFLjMg3ZiY0e
+VHuP2UyIepVcekcbgJYhnPGNdCYFdTemaazX/Jle8X/eOEatJbTn/M2YFZjflycg
+lwjkNIoMiU3HiBo4fNUY8SJAgI7H3U6NSMU7P6Xl0wALy5u6Gw7PipV/drUn0JF0
+wNabBd16W36QSyqqi4AAccBSejRaNBAuQlF2DXk5VgHcTQwT5jVTOwCyqI7a6by1
+hUrsxmsXyQGlq8cTcUmzmpYszf9VdYszylZxaVpN8RPmS85oCAD0ln8KqxMn1pyf
+dCvxG62yJQ1+XtIwnrG0n1hMPGZntoHvAd8kPbYGBNiQiZX/dz068lWc4bdgS0Fw
+kB9XQueEQ8lrZG/ccZ+tCY88w7WXAfRMhCijDjP+zHI7Qs66invcxbkB02uoN/bc
+h5Bj8QISu+Jer6sZiqas4Y9uEcNj0z5N+y2oxHyW+irLgv4PzKGyujQa/SZFbdeU
+UUcGB2v+lIXRZe9T45xdjPj3E8dbFd24R8K4LsiH4ed7u65yhTzMt23YDtZONUZ1
+VyXcAZjvN0IYAzUka3ZBClAPgwW6PYrq8iOSexGKmjXXs2jdpfdqbGv0dA6QF2X+
+ILH73rTyrnRwC5r5vxli+nW5O9OSsu35XqFCWOIbEWsEfCdgVxLl0zXph8TJ8D74
+zzCjJZXYJojMRLTF/dmh1wl0vfUej+WxljLT0yRvK96PYzZ1z7no9Lk7sstyDa11
+YBZkOk2R8gQkOm9YkoAttv1ERo1ZFxlI2k2KMWUiTZxtkgQv3P70k2yaoRZ4Gfvc
+6xF4N6g5ak4lFOI5vDzpEfGgy7k6GB0xiQsCHi9m9ol0825PvoRRs1YSvypGmabj
+hB2Ncruf92BuWI3jrFqrICeSnkCRN26QoR191dhqhOm1AD8VeOFEV1XjV7m3Qh0n
+5q+RhLosql3ysovt+NMM4909+MzJPKai6GNPMbIv9JAeHzq5XXVRaE9WkNITYQzX
+GABx1Xu6pgKMj4X/egWe1e04sSJDM/FabJ8kL6qw/b9XopZgE8py6dupGrh8iFWC
+oSivYOfWRbJcZGUy3AmD4iTanjsm0PIBiLazM2Vq73CE5YuFIw0LC5+J//i3nsyK
+/oqOVACDWS2hsZsYZml9zHUBKosUdbHKcmQMPcllChpfhRJUC2c7GXU3qJxaptPI
+1xkdn825S33MxZFE0q9iyrHyBzMMAT7LoysLkEazLBHV6mmdOmxubiTTzggDGTv8
+k7cOkkPuJSFHd2sOnrYi+mXZEVI45rcijUShv3Z/17qMXILae/3QEQP4nW17RJSn
+Cq+goOuGSOLgbzFciNRDNRz7lPUMkrnAZU93dlAiVuAXHHgXp/e7qFU85YEKq10v
+`pragma protect end_protected
+
+endmodule

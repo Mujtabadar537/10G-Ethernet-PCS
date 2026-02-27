@@ -1,0 +1,44 @@
+//////////////////////////////////////////////////////////////////////////////////
+//
+// Description
+// ===========
+// This module is a dual flip-flop synchronizer also called two staged
+// synchronizer.
+// Clock Domain Crossing (CDC) causes metastability synchronizers are used to
+// avoid propogation of metastable state.
+//
+/////////////////////////////////////////////////////////////////////////////////
+module synchronizer #(parameter WIDTH = 0, FLOPPED=1) (
+  input src_clk_i, // Clock
+  input dst_clk_i,
+  input  logic [WIDTH:0] in, // input
+  output logic [WIDTH:0] out // output
+);
+`pragma protect begin_protected
+`pragma protect version = 1
+`pragma protect encrypt_agent = "ModelSim" , encrypt_agent_info = "2020.1"
+`pragma protect key_keyowner = "Mentor Graphics Corporation" , key_keyname = "MGC-VERIF-SIM-RSA-2"
+`pragma protect key_method = "rsa"
+`pragma protect encoding = ( enctype = "base64" , line_length = 64 , bytes = 256 )
+`pragma protect key_block
+IVP7srRvJHAVRJJSlBvPGbkmoKW8SK2KIjuQjJZCW9X3Qnvhi2EbfvnVDeLKZX2C
+5d4wXPilrNbvr6De+oYsYnTJ0y24coPYdU3yETrbnGKlN4amvhDL1f/mfoKzcNF7
+lWYLHH8ClmGMbdtSMNw8revlLNM96D1p3x0ER8mVRUBM+D0YC+/VPmlKdvo5t8ih
+kXPmaIPVrNnS4I7yQ6E6jpTnb6rMDvfAblos5vl5tJVJcsSYO1hyVFPNXRzdVYcS
+tJl9Xei56WXysxdkswZz72jYr4iXBP2wzoKGomL77J57hVHSd9RxJRj9BYPozny6
+YqmfFDF0hEgIkJlPzWOs/w==
+`pragma protect data_method = "aes128-cbc"
+`pragma protect encoding = ( enctype = "base64" , line_length = 64 , bytes = 448 )
+`pragma protect data_block
+JzimWUTJH33XCszVs9dGurojz4TUAqAGgbZQvKDwLoEtHBcRacams0LEhGdtL8xs
+0dIxH9151dAAY+yslF92TJN+yVSDYYyRuOYnUjefA5YdFoTsgqaAjQqM0GjGzMCd
+ErNxrwF1CeRIpKOzDzANi2/hnJJiI4lfUXdVU9wlket7b4UaXADJCYt+SyaQgv+l
+32U8rzqN+U/ABKSAXMguUFTqWxWAWMjUIH8FyCLb7u+it6m9zOwM7XNSRWMolovc
+T4t9HOGJQg+1pv3Uk7TBkSMhRTdPFY5jzXklxvdoRjUeWVn0mtNVGr9LGWzU4Nem
+8Nq4nuH30nN9owKj9R1qd9FPYGhHdBVBDeYn9vJb2369S4VO5RcsegpDbnkKNZSO
+spFzO+GNgW8XsZWsgcEx9BebGfq1hMHt7RtyO0Pc2BpxT9tR0wLOgnXIBhmKhQSr
+zVNZErIjxUUFV7qqKGHPVFhpM0FN+3Z9/XPXUzrTAVs6jdcjnQXJ7/QE4hFnEN5X
+y9AXytQaYM2sXGtPk+mJ2P6OPlLQcPH1sw7yCLHxdB2/8NgLFFYzrJp+seRrm36/
+qkQhfk6Z9rBuKkQz0+cWVQ==
+`pragma protect end_protected
+endmodule

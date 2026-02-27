@@ -1,0 +1,111 @@
+/////////////////////////////////////////////////////////////////////////////////////////
+//
+// Description
+// ===========
+// rx gearbox 32-66b
+// - Collects 2 × 16-bit input blocks (64 bits) and outputs 66-bit data on the 3rd cycle.
+// - `init_counter` manages the collection phase; `bit_counter` tracks output alignment.
+// Slip Handling:
+// =============
+// - For EVEN slips: outputs on every 2nd cycles until bit_counter reaches 30,
+//   then re-collect for 2 cycles and output on the 3rd.
+// - For ODD slips: special case when bit_counter == 31.
+//   when bit_counter is 31, we have one bit from MSB unused so we have to
+//   collect 2 more data blocks to produce 66 bit correct output.
+/////////////////////////////////////////////////////////////////////////////////////////
+module rx_gearbox32 (
+  input               clk_i,     // Clock
+  input               swrst_i,   // Active-high synchronous software reset
+  input               valid_i,
+  input               slip_i,
+  input  [31:0]       data_i,
+  output logic        valid_o,
+  output logic [65:0] data_o
+);
+
+`pragma protect begin_protected
+`pragma protect version = 1
+`pragma protect encrypt_agent = "ModelSim" , encrypt_agent_info = "2020.1"
+`pragma protect key_keyowner = "Mentor Graphics Corporation" , key_keyname = "MGC-VERIF-SIM-RSA-2"
+`pragma protect key_method = "rsa"
+`pragma protect encoding = ( enctype = "base64" , line_length = 64 , bytes = 256 )
+`pragma protect key_block
+Mf/++QeOAoYQ08VwUsdFNJZrtIch0XiSeanMXEZJ+6DTI4p3khrNqPItb7vJoN92
+8vObjDOGcTEMBKlrZv5mIFcj/lyjyXG28yU18Vhvs/8s5okc3QBxbfgIE+H/3jqB
+j7qzzvIKTXO4BJgGx5wqihI4urd23dAN1CIA/qbYOTR/GtG8tnfp/6zjsIuNiqLz
+XAea5/39CnNDDuwydrdbLX0j4lqYaHm1A4C3guFP7vGq+c7wU0xqCPh8Ki5Y5Ylp
+HQI+Yd+9A20IqLBeYvlsvRVVEHSqWe9b6CLbqw48R/TI//8B16KK5pRuZBaS66+G
+mJvnqgb5TcqHz41Y/Qx6fw==
+`pragma protect data_method = "aes128-cbc"
+`pragma protect encoding = ( enctype = "base64" , line_length = 64 , bytes = 3184 )
+`pragma protect data_block
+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
+ZZEykW4/DVi60Sgd5fX1gQ==
+`pragma protect end_protected
+
+endmodule
