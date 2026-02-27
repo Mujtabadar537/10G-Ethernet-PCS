@@ -62,7 +62,7 @@ endtask
 task body();
 	`uvm_info(get_type_name(), "_________Starting invld_ctrl_sequence_________", UVM_NONE)
 	xgmi_frame = xgmii_seq_item::type_id::create("xgmi_frame");
-	repeat(500) begin
+	repeat(xgmii_frame_count) begin
         	//xgmi_frame = xgmii_seq_item::type_id::create("xgmi_frame");
         	start_item(xgmi_frame);
 		xgmi_frame.TXD = 64'hDEAD_BEEF_DEAD_BEEF;
